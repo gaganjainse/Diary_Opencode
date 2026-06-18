@@ -1,0 +1,67 @@
+package com.villageclinicledger.ui.search.adapter
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.villageclinicledger.R
+import com.villageclinicledger.data.models.Patient
+
+class SearchResultsAdapter(
+    private val onItemClick: (Patient) -> Unit
+) : ListAdapter<Patient, SearchResultsAdapter.PatientViewHolder>(DiffCallback()) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PatientViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_patient_search, parent, false)
+        return PatientViewHolder(view, onItemClick)
+    }
+
+    override fun onBindViewHolder(holder: PatientViewHolder, position: Int) {
+        val patient = getItem(position)
+        holder.bind(patient)
+    }
+
+    class PatientViewHolder(
+        itemView: View,
+        private val onItemClick: (Patient) -> Unit
+    ) : RecyclerView.ViewHolder(itemView) {
+        private val patientNameTextView: TextView = itemView.findViewById(R.id.patientNameTextView)
+        private val villageTextView: TextView = itemView.findViewById(R.id.villageTextView)
+        private val phoneTextView: TextView = itemView.findViewById(R.id.phoneTextView)
+        private val phoneLayout: android.widget.LinearLayout = itemView.findViewById(R.id.phoneLayout)
+        private val balanceAmountTextView: TextView = itemView.findViewById(R.id.balanceAmountTextView)
+        private val arrowIcon: android.widget.ImageView = itemView.findViewById(R.id.arrowIcon)
+
+        fun bind(patient: Patient) {
+            patientNameTextView.text = patient.name
+            villageTextView.text = patient.village?.name ?: ""
+
+            if (!patient.phone.isNullOrBlank()) {
+                phoneTextView.text = patient.phone
+                phoneLayout.visibility = View.VISIBLE
+            } else {
+                phoneLayout.visibility = View.GONE
+            }
+
+            balanceAmountTextView.text = patient.formattedBalance
+
+            itemView.setOnClickListener {
+                onItemClick(patient)
+            }
+        }
+    }
+
+    class DiffCallback : DiffUtil.ItemCallback<Patient>() {
+        override fun areItemsTheSame(oldItem: Patient, newItem: Patient): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: Patient, newItem: Patient): Boolean {
+            return oldItem == newItem
+        }
+    }
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ग्राम क्लिनिक लेजर</string>
+    <string name="search_hint">नाम, गाँव या फोन से खोजें</string>
+    <string name="search_title">रोगियों की खोज</string>
+    <string name="empty_state_title">रोगियों की खोज करें</string>
+    <string name="empty_state_message">रोगी का नाम, गाँव या फोन दर्ज करें</string>
+    <string name="patient_details_title">रोगी विवरण</string>
+    <string name="name_label">नाम</string>
+    <string name="village_label">गाँव</string>
+    <string name="phone_label">फोन</string>
+    <string name="current_balance_label">वर्तमान शेष</string>
+    <string name="aliases_title">उपनाम</string>
+    <string name="add_alias_button">+ जोड़ें</string>
+    <string name="transaction_history_title">लेनदेन इतिहास</string>
+    <string name="medicine_type">दवा</string>
+    <string name="payment_type">भुगतान</string>
+    <string name="adjustment_type">समायोजन</string>
+    <string name="delete_alias_title">उपनाम हटाएं</string>
+    <string name="delete_alias_message">क्या आप सुनिश्चित हैं कि इस उपनाम को हटाना चाहते हैं?</string>
+    <string name="delete">हटाएं</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="add">जोड़ें</string>
+    <string name="add_alias_title">उपनाम जोड़ें</string>
+    <string name="alias_hint">उपनाम दर्ज करें</string>
+</resources>
