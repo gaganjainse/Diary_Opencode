@@ -16,6 +16,7 @@ import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Alias
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
+import com.villageclinicledger.data.models.Village
 import com.villageclinicledger.ui.patientdetail.adapter.AliasAdapter
 import com.villageclinicledger.ui.patientdetail.adapter.TransactionAdapter
 import com.villageclinicledger.ui.patientdetail.viewmodel.PatientDetailViewModel
@@ -92,9 +93,16 @@ class PatientDetailFragment : Fragment() {
         binding.btnAddAlias.setOnClickListener { showAddAliasDialog() }
     }
 
+    private var villagesList: List<Village> = emptyList()
+
     private fun observeViewModel() {
         viewModel.patient.observe(viewLifecycleOwner) { patient ->
             patient?.let { updateUI(it) }
+        }
+
+        viewModel.villages.observe(viewLifecycleOwner) { villages ->
+            villagesList = villages
+            viewModel.patient.value?.let { updateUI(it) }
         }
 
         viewModel.aliases.observe(viewLifecycleOwner) { aliases ->
@@ -115,7 +123,8 @@ class PatientDetailFragment : Fragment() {
 
     private fun updateUI(patient: Patient) {
         binding.patientName.text = patient.name
-        binding.patientVillage.text = patient.village?.name ?: ""
+        val villageName = villagesList.find { it.id == patient.villageId }?.name ?: ""
+        binding.patientVillage.text = villageName
         binding.patientPhone.text = patient.phone.ifBlank { "" }
         binding.currentBalance.text = patient.formattedBalance
     }

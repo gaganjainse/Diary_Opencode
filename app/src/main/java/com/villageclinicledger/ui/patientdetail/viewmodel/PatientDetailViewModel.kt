@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Transformations
 import androidx.lifecycle.viewModelScope
 import com.villageclinicledger.data.models.Alias
 import com.villageclinicledger.data.models.Patient
@@ -16,17 +17,21 @@ class PatientDetailViewModel(application: Application) : AndroidViewModel(applic
 
     private val repository = PatientRepository(getApplication())
 
-    private val _patient = MutableLiveData<Patient?>()
-    val patient: LiveData<Patient?> = _patient
+    private val _patientId = MutableLiveData<Long>()
 
-    private val _villages = MutableLiveData<List<Village>>()
-    val villages: LiveData<List<Village>> = _villages
+    val patient: LiveData<Patient?> = Transformations.switchMap(_patientId) { id ->
+        if (id != null && id > 0) repository.getPatientById(id) else MutableLiveData(null)
+    }
 
-    private val _aliases = MutableLiveData<List<Alias>>()
-    val aliases: LiveData<List<Alias>> = _aliases
+    val villages: LiveData<List<Village>> = repository.getAllVillages()
 
-    private val _transactions = MutableLiveData<List<Transaction>>()
-    val transactions: LiveData<List<Transaction>> = _transactions
+    val aliases: LiveData<List<Alias>> = Transformations.switchMap(_patientId) { id ->
+        if (id != null && id > 0) repository.getAliasesByPatient(id) else MutableLiveData(emptyList())
+    }
+
+    val transactions: LiveData<List<Transaction>> = Transformations.switchMap(_patientId) { id ->
+        if (id != null && id > 0) repository.getTransactionsByPatient(id) else MutableLiveData(emptyList())
+    }
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
@@ -34,27 +39,8 @@ class PatientDetailViewModel(application: Application) : AndroidViewModel(applic
     private val _error = MutableLiveData<String>()
     val error: LiveData<String> = _error
 
-    private val patientObserver = androidx.lifecycle.Observer<Patient?> { patient ->
-        _patient.value = patient
-    }
-
-    private val villagesObserver = androidx.lifecycle.Observer<List<Village>> { list ->
-        _villages.value = list
-    }
-
-    private val aliasesObserver = androidx.lifecycle.Observer<List<Alias>> { list ->
-        _aliases.value = list
-    }
-
-    private val transactionsObserver = androidx.lifecycle.Observer<List<Transaction>> { list ->
-        _transactions.value = list
-    }
-
     fun loadPatient(patientId: Long) {
-        repository.getPatientById(patientId).observeForever(patientObserver)
-        repository.getAllVillages().observeForever(villagesObserver)
-        repository.getAliasesByPatient(patientId).observeForever(aliasesObserver)
-        repository.getTransactionsByPatient(patientId).observeForever(transactionsObserver)
+        _patientId.value = patientId
     }
 
     fun updatePatient(patient: Patient) {
@@ -89,13 +75,5 @@ class PatientDetailViewModel(application: Application) : AndroidViewModel(applic
 
     fun clearError() {
         _error.value = null
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        _patient.value?.let {
-            repository.getPatientById(it.id).removeObserver(patientObserver)
-        }
-        repository.getAllVillages().removeObserver(villagesObserver)
     }
 }

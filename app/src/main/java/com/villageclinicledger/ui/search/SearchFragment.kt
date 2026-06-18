@@ -14,6 +14,8 @@ import com.villageclinicledger.R
 import com.villageclinicledger.ui.PatientDetailFragment
 import com.villageclinicledger.ui.search.adapter.SearchResultsAdapter
 import com.villageclinicledger.ui.search.viewmodel.SearchViewModel
+import com.villageclinicledger.ui.PatientDetailFragment
+import com.villageclinicledger.data.models.Village
 import com.villageclinicledger.databinding.FragmentSearchBinding
 
 class SearchFragment : Fragment() {
@@ -23,6 +25,8 @@ class SearchFragment : Fragment() {
 
     private lateinit var viewModel: SearchViewModel
     private lateinit var adapter: SearchResultsAdapter
+
+    private var villagesMap: Map<Long, String> = emptyMap()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,9 +55,10 @@ class SearchFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = SearchResultsAdapter { patient ->
-            openPatientDetail(patient.id)
-        }
+        adapter = SearchResultsAdapter(
+            onItemClick = { patient -> openPatientDetail(patient.id) },
+            getVillageName = { villageId -> villagesMap[villageId] ?: "" }
+        )
         binding.searchResultsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.searchResultsRecyclerView.adapter = adapter
     }
@@ -74,6 +79,11 @@ class SearchFragment : Fragment() {
         viewModel.searchResults.observe(viewLifecycleOwner) { results ->
             adapter.submitList(results)
             updateEmptyState(results.isEmpty())
+        }
+
+        viewModel.villages.observe(viewLifecycleOwner) { villages ->
+            villagesMap = villages.associate { it.id to it.name }
+            adapter.notifyDataSetChanged()
         }
 
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->

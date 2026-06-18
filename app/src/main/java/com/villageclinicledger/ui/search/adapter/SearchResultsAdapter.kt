@@ -11,13 +11,14 @@ import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Patient
 
 class SearchResultsAdapter(
-    private val onItemClick: (Patient) -> Unit
+    private val onItemClick: (Patient) -> Unit,
+    private val getVillageName: (Long) -> String = { "" }
 ) : ListAdapter<Patient, SearchResultsAdapter.PatientViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PatientViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_patient_search, parent, false)
-        return PatientViewHolder(view, onItemClick)
+        return PatientViewHolder(view, onItemClick, getVillageName)
     }
 
     override fun onBindViewHolder(holder: PatientViewHolder, position: Int) {
@@ -27,7 +28,8 @@ class SearchResultsAdapter(
 
     class PatientViewHolder(
         itemView: View,
-        private val onItemClick: (Patient) -> Unit
+        private val onItemClick: (Patient) -> Unit,
+        private val getVillageName: (Long) -> String
     ) : RecyclerView.ViewHolder(itemView) {
         private val patientNameTextView: TextView = itemView.findViewById(R.id.patientNameTextView)
         private val villageTextView: TextView = itemView.findViewById(R.id.villageTextView)
@@ -38,7 +40,7 @@ class SearchResultsAdapter(
 
         fun bind(patient: Patient) {
             patientNameTextView.text = patient.name
-            villageTextView.text = patient.village?.name ?: ""
+            villageTextView.text = getVillageName(patient.villageId)
 
             if (!patient.phone.isNullOrBlank()) {
                 phoneTextView.text = patient.phone
