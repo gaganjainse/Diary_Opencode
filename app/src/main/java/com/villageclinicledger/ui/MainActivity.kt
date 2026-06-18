@@ -2,10 +2,15 @@ package com.villageclinicledger.ui
 
 import android.os.Bundle
 import android.view.MenuItem
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.villageclinicledger.R
+import com.villageclinicledger.data.models.Patient
+import com.villageclinicledger.data.models.Village
+import com.villageclinicledger.data.repository.PatientRepository
 import com.villageclinicledger.ui.villages.VillageManagementActivity
 import com.villageclinicledger.ui.backup.BackupActivity
 import com.villageclinicledger.databinding.ActivityMainBinding
@@ -17,6 +22,8 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val repository by lazy { PatientRepository(this) }
+    private var villages: List<Village> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,8 +32,16 @@ class MainActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
 
+        loadVillages()
+
         binding.fabAddPatient.setOnClickListener {
             showAddPatientDialog()
+        }
+    }
+
+    private fun loadVillages() {
+        repository.getAllVillages().observe(this) { list ->
+            villages = list
         }
     }
 
@@ -54,11 +69,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAddPatientDialog() {
-        val inflater = layoutInflater
-        val dialogView = inflater.inflate(R.layout.dialog_add_patient, null)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_patient, null)
         val nameInput = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.patientNameInput)
         val phoneInput = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.patientPhoneInput)
-        val villageDropdown = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.patientVillageDropdown)
+        val villageInput = dialogView.findViewById<AutoCompleteTextView>(R.id.villageAutoComplete)
+
+        val villageNames = villages.map { it.name }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, villageNames)
+        villageInput.setAdapter(adapter)
 
         MaterialAlertDialogBuilder(this)
             .setTitle("Add Patient")
@@ -66,7 +84,9 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Add") { _, _ ->
                 val name = nameInput.text.toString().trim()
                 if (name.isNotBlank()) {
-                    addPatient(name, phoneInput.text.toString().trim())
+                    val selectedVillageName = villageInput.text.toString().trim()
+                    val villageId = villages.find { it.name == selectedVillageName }?.id ?: 0
+                    addPatient(name, phoneInput.text.toString().trim(), villageId)
                 } else {
                     Toast.makeText(this, "Name is required", Toast.LENGTH_SHORT).show()
                 }
@@ -75,13 +95,12 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun addPatient(name: String, phone: String) {
-        val repository = com.villageclinicledger.data.repository.PatientRepository(this)
+    private fun addPatient(name: String, phone: String, villageId: Long) {
         CoroutineScope(Dispatchers.IO).launch {
             repository.insertPatient(
-                com.villageclinicledger.data.models.Patient(
+                Patient(
                     name = name,
-                    villageId = 0,
+                    villageId = villageId,
                     phone = phone
                 )
             )

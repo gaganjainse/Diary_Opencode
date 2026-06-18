@@ -41,4 +41,7 @@ interface PatientDao {
 
     @Query("UPDATE patients SET current_balance = current_balance + :amount WHERE id = :patientId")
     suspend fun updatePatientBalance(patientId: Long, amount: Double)
+
+    @Query("UPDATE patients SET current_balance = :balance WHERE id = :patientId")
+    suspend fun setPatientBalance(patientId: Long, balance: Double)
 }

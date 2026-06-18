@@ -95,9 +95,14 @@ class PatientRepository(private val context: Context) {
         aliasDao.deleteAliasesByPatient(patientId)
     }
 
+    suspend fun recalculateBalance(patientId: Long) {
+        val balance = transactionDao.getPatientBalance(patientId) ?: 0.0
+        patientDao.setPatientBalance(patientId, balance)
+    }
+
     suspend fun insertTransaction(transaction: Transaction): Long {
         val transactionId = transactionDao.insertTransaction(transaction)
-        updatePatientBalance(transaction.patientId, if (transaction.isDebit) transaction.amount else -transaction.amount)
+        recalculateBalance(transaction.patientId)
         return transactionId
     }
 
