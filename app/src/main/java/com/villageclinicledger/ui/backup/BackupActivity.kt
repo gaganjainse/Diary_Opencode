@@ -3,13 +3,11 @@ package com.villageclinicledger.ui.backup
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
-import com.villageclinicledger.R
 import com.villageclinicledger.data.local.VillageClinicLedgerDatabase
 import com.villageclinicledger.databinding.ActivityBackupBinding
 import kotlinx.coroutines.CoroutineScope
@@ -46,10 +44,10 @@ class BackupActivity : AppCompatActivity() {
     private fun exportData() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val villages = database.villageDao().getAllVillages().value ?: emptyList()
-                val patients = database.patientDao().getAllPatients().value ?: emptyList()
-                val aliases = emptyList<com.villageclinicledger.data.models.Alias>()
-                val transactions = emptyList<com.villageclinicledger.data.models.Transaction>()
+                val villages = database.villageDao().getAllVillagesSync()
+                val patients = database.patientDao().getAllPatientsSync()
+                val aliases = database.aliasDao().getAllAliasesSync()
+                val transactions = database.transactionDao().getAllTransactionsSync()
 
                 val backupData = BackupData(
                     villages = villages,
@@ -86,15 +84,21 @@ class BackupActivity : AppCompatActivity() {
                 val backupData = gson.fromJson(json, BackupData::class.java)
 
                 for (village in backupData.villages) {
-                database.villageDao().insertVillage(village)
-            }
-            for (patient in backupData.patients) {
-                database.patientDao().insertPatient(patient)
-            }
+                    database.villageDao().insertVillage(village)
+                }
+                for (patient in backupData.patients) {
+                    database.patientDao().insertPatient(patient)
+                }
+                for (alias in backupData.aliases) {
+                    database.aliasDao().insertAlias(alias)
+                }
+                for (transaction in backupData.transactions) {
+                    database.transactionDao().insertTransaction(transaction)
+                }
 
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@BackupActivity, "Import successful!", Toast.LENGTH_LONG).show()
-                    binding.statusText.text = "Imported ${backupData.patients.size} patients, ${backupData.villages.size} villages"
+                    binding.statusText.text = "Imported ${backupData.patients.size} patients, ${backupData.villages.size} villages, ${backupData.aliases.size} aliases, ${backupData.transactions.size} transactions"
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
