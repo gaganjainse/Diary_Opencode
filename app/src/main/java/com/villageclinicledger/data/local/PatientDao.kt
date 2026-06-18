@@ -30,6 +30,9 @@ interface PatientDao {
     @Query("SELECT * FROM patients ORDER BY name ASC")
     fun getAllPatients(): LiveData<List<Patient>>
 
+    @Query("SELECT * FROM patients ORDER BY name ASC")
+    suspend fun getAllPatientsSync(): List<Patient>
+
     @Query("SELECT DISTINCT p.* FROM patients p LEFT JOIN aliases a ON p.id = a.patient_id WHERE p.name LIKE :searchQuery OR p.phone LIKE :searchQuery OR p.village_id IN (SELECT id FROM villages WHERE name LIKE :searchQuery) OR a.alias LIKE :searchQuery ORDER BY p.name ASC")
     fun searchPatients(searchQuery: String): LiveData<List<Patient>>
 

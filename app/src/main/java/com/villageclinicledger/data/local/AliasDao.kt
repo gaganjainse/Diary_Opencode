@@ -21,6 +21,12 @@ interface AliasDao {
     @Delete
     suspend fun deleteAlias(alias: Alias)
 
+    @Query("SELECT * FROM aliases ORDER BY alias ASC")
+    fun getAllAliases(): LiveData<List<Alias>>
+
+    @Query("SELECT * FROM aliases ORDER BY alias ASC")
+    suspend fun getAllAliasesSync(): List<Alias>
+
     @Query("SELECT * FROM aliases WHERE patient_id = :patientId ORDER BY alias ASC")
     fun getAliasesByPatient(patientId: Long): LiveData<List<Alias>>
 

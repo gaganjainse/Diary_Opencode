@@ -21,6 +21,12 @@ interface TransactionDao {
     @Delete
     suspend fun deleteTransaction(transaction: Transaction)
 
+    @Query("SELECT * FROM transactions ORDER BY created_at DESC")
+    fun getAllTransactions(): LiveData<List<Transaction>>
+
+    @Query("SELECT * FROM transactions ORDER BY created_at DESC")
+    suspend fun getAllTransactionsSync(): List<Transaction>
+
     @Query("SELECT * FROM transactions WHERE patient_id = :patientId ORDER BY created_at DESC")
     fun getTransactionsByPatient(patientId: Long): LiveData<List<Transaction>>
 

@@ -24,6 +24,9 @@ interface VillageDao {
     @Query("SELECT * FROM villages ORDER BY name ASC")
     fun getAllVillages(): LiveData<List<Village>>
 
+    @Query("SELECT * FROM villages ORDER BY name ASC")
+    suspend fun getAllVillagesSync(): List<Village>
+
     @Query("SELECT * FROM villages WHERE id = :villageId")
     fun getVillageById(villageId: Long): LiveData<Village?>
 
