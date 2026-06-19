@@ -39,8 +39,8 @@ interface PatientDao {
     @Query("SELECT * FROM patients WHERE village_id = :villageId ORDER BY name ASC")
     fun getPatientsByVillage(villageId: Long): LiveData<List<Patient>>
 
-    @Query("UPDATE patients SET current_balance = current_balance + :amount WHERE id = :patientId")
-    suspend fun updatePatientBalance(patientId: Long, amount: Double)
+    @Query("SELECT * FROM patients ORDER BY updated_at DESC LIMIT :limit")
+    fun getRecentPatients(limit: Int): LiveData<List<Patient>>
 
     @Query("UPDATE patients SET current_balance = :balance WHERE id = :patientId")
     suspend fun setPatientBalance(patientId: Long, balance: Double)

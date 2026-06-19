@@ -67,12 +67,6 @@ class PatientDetailViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    fun deleteTransaction(transaction: Transaction) {
-        viewModelScope.launch {
-            repository.deleteTransaction(transaction)
-        }
-    }
-
     fun clearError() {
         _error.value = null
     }

@@ -47,8 +47,8 @@ class PatientRepository(private val context: Context) {
         return patientDao.getPatientsByVillage(villageId)
     }
 
-    suspend fun updatePatientBalance(patientId: Long, amount: Double) {
-        patientDao.updatePatientBalance(patientId, amount)
+    fun getRecentPatients(limit: Int = 15): LiveData<List<Patient>> {
+        return patientDao.getRecentPatients(limit)
     }
 
     suspend fun insertVillage(village: Village): Long {
@@ -106,14 +106,6 @@ class PatientRepository(private val context: Context) {
         return transactionId
     }
 
-    suspend fun updateTransaction(transaction: Transaction) {
-        transactionDao.updateTransaction(transaction)
-    }
-
-    suspend fun deleteTransaction(transaction: Transaction) {
-        transactionDao.deleteTransaction(transaction)
-    }
-
     fun getTransactionsByPatient(patientId: Long): LiveData<List<Transaction>> {
         return transactionDao.getTransactionsByPatient(patientId)
     }
@@ -128,10 +120,6 @@ class PatientRepository(private val context: Context) {
 
     fun getRecentTransactions(patientId: Long, limit: Int): LiveData<List<Transaction>> {
         return transactionDao.getRecentTransactions(patientId, limit)
-    }
-
-    suspend fun deleteTransactionsByPatient(patientId: Long) {
-        transactionDao.deleteTransactionsByPatient(patientId)
     }
 
     suspend fun getPatientBalance(patientId: Long): Double {

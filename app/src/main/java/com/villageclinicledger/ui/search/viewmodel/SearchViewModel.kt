@@ -23,6 +23,10 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    val recentPatients: LiveData<List<Patient>> = repository.getRecentPatients(15)
+
+    val isShowingRecent: LiveData<Boolean> = Transformations.map(_query) { it.isNullOrBlank() }
+
     val villages: LiveData<List<Village>> = repository.getAllVillages()
 
     val isLoading: LiveData<Boolean> = MutableLiveData(false)
