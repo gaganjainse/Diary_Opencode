@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.villageclinicledger.data.models.Alias
+import com.villageclinicledger.data.models.FamilyGroup
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
@@ -25,9 +26,10 @@ import com.villageclinicledger.data.converters.DateConverter
         Patient::class,
         Village::class,
         Alias::class,
-        Transaction::class
+        Transaction::class,
+        FamilyGroup::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(DateConverter::class)
@@ -41,17 +43,17 @@ abstract class VillageClinicLedgerDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
 
+    abstract fun familyGroupDao(): FamilyGroupDao
+
     companion object {
         @Volatile
         private var INSTANCE: VillageClinicLedgerDatabase? = null
 
-        /**
-         * Returns the singleton database instance, creating it if needed.
-         * Uses double-checked locking for thread safety.
-         * [allowMainThreadQueries] is enabled for simplicity in this single-user app.
-         * Foreign keys are enabled via PRAGMA on open because Room does not
-         * enable them by default.
-         */
+        private val SEED_VILLAGES = listOf(
+            "Siras", "Mehtabpura", "Jhilai", "Bassi",
+            "Shyosinghpura", "Mandaliya", "Nala", "Piplya"
+        )
+
         fun getDatabase(context: Context): VillageClinicLedgerDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -59,13 +61,20 @@ abstract class VillageClinicLedgerDatabase : RoomDatabase() {
                     VillageClinicLedgerDatabase::class.java,
                     "village_clinic_ledger.db"
                 )
-                    .allowMainThreadQueries()
                     .addCallback(object : RoomDatabase.Callback() {
+                        override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                            super.onCreate(db)
+                            for (village in SEED_VILLAGES) {
+                                db.execSQL("INSERT OR IGNORE INTO villages (name) VALUES ('$village')")
+                            }
+                        }
+
                         override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                             super.onOpen(db)
                             db.execSQL("PRAGMA foreign_keys = ON")
                         }
                     })
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance

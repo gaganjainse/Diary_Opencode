@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import com.villageclinicledger.data.local.VillageClinicLedgerDatabase
 import java.util.Date
 import com.villageclinicledger.data.models.Alias
+import com.villageclinicledger.data.models.FamilyGroup
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
@@ -27,6 +28,7 @@ class PatientRepository(private val context: Context) {
     private val villageDao by lazy { database.villageDao() }
     private val aliasDao by lazy { database.aliasDao() }
     private val transactionDao by lazy { database.transactionDao() }
+    private val familyGroupDao by lazy { database.familyGroupDao() }
 
     suspend fun insertPatient(patient: Patient): Long {
         return patientDao.insertPatient(patient)
@@ -36,16 +38,8 @@ class PatientRepository(private val context: Context) {
         patientDao.updatePatient(patient)
     }
 
-    suspend fun deletePatient(patient: Patient) {
-        patientDao.deletePatient(patient)
-    }
-
     fun getPatientById(patientId: Long): LiveData<Patient?> {
         return patientDao.getPatientById(patientId)
-    }
-
-    fun getAllPatients(): LiveData<List<Patient>> {
-        return patientDao.getAllPatients()
     }
 
     /** Wraps the search term with SQL LIKE wildcards before delegating to the DAO */
@@ -53,8 +47,12 @@ class PatientRepository(private val context: Context) {
         return patientDao.searchPatients("%$searchQuery%")
     }
 
-    fun getPatientsByVillage(villageId: Long): LiveData<List<Patient>> {
-        return patientDao.getPatientsByVillage(villageId)
+    suspend fun getPatientByName(name: String): Patient? {
+        return patientDao.getPatientByName(name)
+    }
+
+    suspend fun findPatientByVoice(name: String): List<Patient> {
+        return patientDao.findPatientsByNameOrAlias(name)
     }
 
     fun getRecentPatients(limit: Int = 15): LiveData<List<Patient>> {
@@ -77,21 +75,8 @@ class PatientRepository(private val context: Context) {
         return villageDao.getAllVillages()
     }
 
-    /** Wraps the search term with SQL LIKE wildcards before delegating to the DAO */
-    fun searchVillages(searchQuery: String): LiveData<List<Village>> {
-        return villageDao.searchVillages("%$searchQuery%")
-    }
-
-    fun getVillageById(villageId: Long): LiveData<Village?> {
-        return villageDao.getVillageById(villageId)
-    }
-
     suspend fun insertAlias(alias: Alias): Long {
         return aliasDao.insertAlias(alias)
-    }
-
-    suspend fun updateAlias(alias: Alias) {
-        aliasDao.updateAlias(alias)
     }
 
     suspend fun deleteAlias(alias: Alias) {
@@ -104,6 +89,30 @@ class PatientRepository(private val context: Context) {
 
     suspend fun deleteAliasesByPatient(patientId: Long) {
         aliasDao.deleteAliasesByPatient(patientId)
+    }
+
+    suspend fun insertFamilyGroup(familyGroup: FamilyGroup): Long {
+        return familyGroupDao.insertFamilyGroup(familyGroup)
+    }
+
+    suspend fun updateFamilyGroup(familyGroup: FamilyGroup) {
+        familyGroupDao.updateFamilyGroup(familyGroup)
+    }
+
+    suspend fun deleteFamilyGroup(familyGroup: FamilyGroup) {
+        familyGroupDao.deleteFamilyGroup(familyGroup)
+    }
+
+    fun getAllFamilyGroups(): LiveData<List<FamilyGroup>> {
+        return familyGroupDao.getAllFamilyGroups()
+    }
+
+    suspend fun getFamilyGroupById(familyGroupId: Long): FamilyGroup? {
+        return familyGroupDao.getFamilyGroupById(familyGroupId)
+    }
+
+    fun getPatientsByFamilyGroup(familyGroupId: Long): LiveData<List<Patient>> {
+        return patientDao.getPatientsByFamilyGroup(familyGroupId)
     }
 
     /**
@@ -128,22 +137,6 @@ class PatientRepository(private val context: Context) {
 
     fun getTransactionsByPatient(patientId: Long): LiveData<List<Transaction>> {
         return transactionDao.getTransactionsByPatient(patientId)
-    }
-
-    suspend fun getTransactionById(transactionId: Long): Transaction? {
-        return transactionDao.getTransactionById(transactionId)
-    }
-
-    fun getTransactionsByType(patientId: Long, type: String): LiveData<List<Transaction>> {
-        return transactionDao.getTransactionsByType(patientId, type)
-    }
-
-    fun getRecentTransactions(patientId: Long, limit: Int): LiveData<List<Transaction>> {
-        return transactionDao.getRecentTransactions(patientId, limit)
-    }
-
-    suspend fun getPatientBalance(patientId: Long): Double {
-        return transactionDao.getPatientBalance(patientId) ?: 0.0
     }
 
     fun getTopPatientsByBalance(limit: Int = 10): LiveData<List<Patient>> {

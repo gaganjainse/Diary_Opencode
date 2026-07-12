@@ -8,7 +8,6 @@
 
 # Keep Gson serialization
 -keepattributes Signature
--keepattributes *Annotation*
 -keep class com.google.gson.** { *; }
 -keep class * extends com.google.gson.TypeAdapter
 -keep class * implements com.google.gson.TypeAdapterFactory

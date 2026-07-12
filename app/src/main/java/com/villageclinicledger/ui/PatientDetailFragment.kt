@@ -13,6 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Alias
+import java.util.Date
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
@@ -104,13 +105,40 @@ class PatientDetailFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.patient.observe(viewLifecycleOwner) { patient ->
-            patient?.let { updateUI(it) }
+            if (patient != null) {
+                updateUI(patient)
+                viewModel.setFamilyGroupId(patient.familyGroupId)
+            } else {
+                binding.familyGroupSection.visibility = View.GONE
+            }
         }
 
         viewModel.villages.observe(viewLifecycleOwner) { villages ->
             villagesList = villages
             // Re-render patient info now that we can resolve the village name
             viewModel.patient.value?.let { updateUI(it) }
+        }
+
+        viewModel.familyGroup.observe(viewLifecycleOwner) { group ->
+            if (group != null) {
+                binding.familyGroupSection.visibility = View.VISIBLE
+                binding.familyGroupName.text = String.format(getString(R.string.family_label), group.name)
+            } else {
+                binding.familyGroupSection.visibility = View.GONE
+            }
+        }
+
+        viewModel.familyMembers.observe(viewLifecycleOwner) { members ->
+            val currentPatient = viewModel.patient.value
+            val otherMembers = members.filter { it.id != currentPatient?.id }
+            if (otherMembers.isNotEmpty()) {
+                binding.familyMembersSection.visibility = View.VISIBLE
+                binding.familyMembersSection.text = otherMembers.joinToString("\n") {
+                    "${it.name} - ${it.formattedBalance}"
+                }
+            } else {
+                binding.familyMembersSection.visibility = View.GONE
+            }
         }
 
         viewModel.aliases.observe(viewLifecycleOwner) { aliases ->

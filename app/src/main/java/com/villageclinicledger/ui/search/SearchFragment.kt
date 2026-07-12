@@ -1,11 +1,7 @@
 package com.villageclinicledger.ui.search
 
 import android.Manifest
-import android.content.Intent
 import android.os.Bundle
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -18,23 +14,22 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
-import com.villageclinicledger.data.models.Village
-import com.villageclinicledger.data.repository.PatientRepository
 import com.villageclinicledger.ui.PatientDetailFragment
 import com.villageclinicledger.ui.search.adapter.SearchResultsAdapter
 import com.villageclinicledger.ui.search.viewmodel.SearchViewModel
+import com.villageclinicledger.voice.VoiceInputSheet
 import com.villageclinicledger.databinding.FragmentSearchBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Date
-import java.util.Locale
 
 /** Primary search screen. Provides a search bar with voice input support,
  * displays recent patients by default, and switches to filtered results as
@@ -53,15 +48,13 @@ class SearchFragment : Fragment() {
      * LiveData emits. Used by SearchResultsAdapter to resolve villageId. */
     private var villagesMap: Map<Long, String> = emptyMap()
 
-    private var speechRecognizer: SpeechRecognizer? = null
-
-    /** Launcher for the RECORD_AUDIO permission request. On grant, starts
-     * voice recognition; on denial, shows a toast explaining why. */
+    /** Launcher for the RECORD_AUDIO permission request. On grant, opens the
+     * voice conversation sheet; on denial, shows a toast explaining why. */
     private val voicePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            startVoiceRecognition()
+            VoiceInputSheet().show(parentFragmentManager, "VoiceInputSheet")
         } else {
             Toast.makeText(requireContext(), "Voice search requires microphone permission", Toast.LENGTH_SHORT).show()
         }
@@ -91,61 +84,20 @@ class SearchFragment : Fragment() {
         // triggers a Room query via the repository.
     }
 
-    /** Configures the search input's end-icon to launch voice recognition.
-     * Requests RECORD_AUDIO permission if not yet granted. */
+    /** Configures the search input's end-icon to open the full voice
+     * conversation sheet (the talking ledger experience). Requests
+     * RECORD_AUDIO permission if not yet granted. */
     private fun setupVoiceSearch() {
         binding.searchInputLayout.setEndIconOnClickListener {
-            if (SpeechRecognizer.isRecognitionAvailable(requireContext())) {
-                val permission = Manifest.permission.RECORD_AUDIO
-                if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), permission)
-                    == android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    startVoiceRecognition()
-                } else {
-                    voicePermissionLauncher.launch(permission)
-                }
+            val permission = Manifest.permission.RECORD_AUDIO
+            if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), permission)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                VoiceInputSheet().show(parentFragmentManager, "VoiceInputSheet")
             } else {
-                Toast.makeText(requireContext(), "Voice search not available", Toast.LENGTH_SHORT).show()
+                voicePermissionLauncher.launch(permission)
             }
         }
-    }
-
-    /** Starts the Android SpeechRecognizer and populates the search field
-     * with the top recognition result. Destroys any previous recognizer
-     * instance to avoid leaks. */
-    private fun startVoiceRecognition() {
-        speechRecognizer?.destroy()
-        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(requireContext())
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().language)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak patient name")
-        }
-        speechRecognizer?.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) {}
-            override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) {}
-            override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() {}
-            override fun onError(error: Int) {
-                val msg = when (error) {
-                    SpeechRecognizer.ERROR_NO_MATCH -> "No speech detected"
-                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Speech timeout"
-                    else -> "Voice error: $error"
-                }
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
-            }
-            override fun onResults(results: Bundle?) {
-                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                if (!matches.isNullOrEmpty()) {
-                    binding.searchEditText.setText(matches[0])
-                    binding.searchEditText.setSelection(matches[0].length)
-                }
-            }
-            override fun onPartialResults(partialResults: Bundle?) {}
-            override fun onEvent(eventType: Int, params: Bundle?) {}
-        })
-        speechRecognizer?.startListening(intent)
     }
 
     private fun setupToolbar() {
@@ -293,10 +245,9 @@ class SearchFragment : Fragment() {
 
                 val notes = if (type == "adjustment") notesInput.text.toString().trim() else ""
 
-                val repository = PatientRepository(requireContext())
                 lifecycleScope.launch(Dispatchers.IO) {
                     try {
-                        repository.insertTransaction(
+                        viewModel.insertTransaction(
                             Transaction(
                                 patientId = patient.id,
                                 type = type,
@@ -321,8 +272,6 @@ class SearchFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        speechRecognizer?.destroy()
-        speechRecognizer = null
         _binding = null
     }
 }

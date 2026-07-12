@@ -34,13 +34,6 @@ interface VillageDao {
     @Query("SELECT * FROM villages ORDER BY name ASC")
     suspend fun getAllVillagesSync(): List<Village>
 
-    @Query("SELECT * FROM villages WHERE id = :villageId")
-    fun getVillageById(villageId: Long): LiveData<Village?>
-
-    /** Searches villages by name using a LIKE query */
-    @Query("SELECT * FROM villages WHERE name LIKE :searchQuery ORDER BY name ASC")
-    fun searchVillages(searchQuery: String): LiveData<List<Village>>
-
     @Query("DELETE FROM villages")
     suspend fun deleteAll()
 }

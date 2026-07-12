@@ -8,6 +8,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.villageclinicledger.data.models.Transaction
+import java.util.Date
 
 /**
  * Room DAO for the transactions table.
@@ -21,12 +22,6 @@ interface TransactionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransaction(transaction: Transaction): Long
 
-    @Update
-    suspend fun updateTransaction(transaction: Transaction)
-
-    @Delete
-    suspend fun deleteTransaction(transaction: Transaction)
-
     /** Returns all transactions newest-first */
     @Query("SELECT * FROM transactions ORDER BY created_at DESC")
     fun getAllTransactions(): LiveData<List<Transaction>>
@@ -38,21 +33,6 @@ interface TransactionDao {
     /** Returns all transactions for a specific patient, newest first */
     @Query("SELECT * FROM transactions WHERE patient_id = :patientId ORDER BY created_at DESC")
     fun getTransactionsByPatient(patientId: Long): LiveData<List<Transaction>>
-
-    @Query("SELECT * FROM transactions WHERE id = :transactionId")
-    suspend fun getTransactionById(transactionId: Long): Transaction?
-
-    /** Filters a patient's transactions by type (medicine/payment/adjustment) */
-    @Query("SELECT * FROM transactions WHERE type = :type AND patient_id = :patientId ORDER BY created_at DESC")
-    fun getTransactionsByType(patientId: Long, type: String): LiveData<List<Transaction>>
-
-    /** Returns the most recent N transactions for a patient */
-    @Query("SELECT * FROM transactions WHERE patient_id = :patientId ORDER BY created_at DESC LIMIT :limit")
-    fun getRecentTransactions(patientId: Long, limit: Int): LiveData<List<Transaction>>
-
-    /** Removes all transactions for a patient, used when deleting a patient */
-    @Query("DELETE FROM transactions WHERE patient_id = :patientId")
-    suspend fun deleteTransactionsByPatient(patientId: Long)
 
     /**
      * Computes the patient's balance by summing debits (medicine/adjustment)

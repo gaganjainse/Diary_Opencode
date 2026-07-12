@@ -21,8 +21,6 @@ dependencyResolutionManagement {
     repositories {
         google()               // AndroidX, Material, Play Services
         mavenCentral()         // Standard OSS libraries
-        maven { url = uri("https://jitpack.io") }  // Required if any third-party
-                                                    // library is hosted on JitPack
     }
 }
 

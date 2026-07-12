@@ -57,15 +57,6 @@ data class Transaction(
     @Ignore
     var patient: Patient? = null
 
-    /** Human-readable label for the transaction type */
-    val typeDisplayName: String
-        get() = when (type) {
-            "medicine" -> "Medicine"
-            "payment" -> "Payment"
-            "adjustment" -> "Adjustment"
-            else -> type
-        }
-
     /** Amount formatted to two decimal places for UI display */
     val formattedAmount: String
         get() = String.format("%.2f", amount)
@@ -82,8 +73,4 @@ data class Transaction(
     /** True if this transaction increases the patient's balance (medicine or adjustment) */
     val isDebit: Boolean
         get() = type == "medicine" || type == "adjustment"
-
-    /** True if this transaction decreases the patient's balance (payment) */
-    val isCredit: Boolean
-        get() = type == "payment"
 }

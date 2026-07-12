@@ -1,20 +1,26 @@
 package com.villageclinicledger.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.MenuItem
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Village
+import com.villageclinicledger.service.BackupService
 import com.villageclinicledger.data.repository.PatientRepository
 import com.villageclinicledger.ui.analytics.AnalyticsActivity
 import com.villageclinicledger.ui.villages.VillageManagementActivity
 import com.villageclinicledger.ui.backup.BackupActivity
+import com.villageclinicledger.voice.VoiceInputSheet
 import com.villageclinicledger.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +38,13 @@ class MainActivity : AppCompatActivity() {
      * can offer an AutoCompleteTextView without requerying the DB each time. */
     private var villages: List<Village> = emptyList()
 
+    private val voicePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) openVoiceSheet() else
+            Toast.makeText(this, "Voice requires microphone permission", Toast.LENGTH_SHORT).show()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -40,10 +53,25 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
 
         loadVillages()
+        BackupService.scheduleBackup(this)
 
         binding.fabAddPatient.setOnClickListener {
             showAddPatientDialog()
         }
+
+        binding.voiceBottomBar.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED
+            ) {
+                openVoiceSheet()
+            } else {
+                voicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+    }
+
+    private fun openVoiceSheet() {
+        VoiceInputSheet().show(supportFragmentManager, "VoiceInputSheet")
     }
 
     /** Observes the village list from the repository and caches it locally.

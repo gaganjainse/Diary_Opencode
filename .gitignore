@@ -9,3 +9,11 @@
 .cxx
 local.properties
 /app/build
+*.db
+*.db-shm
+*.db-wal
+/ui*.xml
+/screen*.png
+/conversation*.txt
+/java17/
+*.jar

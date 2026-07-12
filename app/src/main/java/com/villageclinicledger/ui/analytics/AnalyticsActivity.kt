@@ -37,8 +37,10 @@ class AnalyticsActivity : AppCompatActivity() {
      * and current month to pass to the repository's sum queries. */
     private fun loadAnalytics() {
         val today = getStartOfDay(0)
-        val weekStart = getStartOfDay(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY)
+        val weekStart = getWeekStart()
         val monthStart = getStartOfMonth()
+
+        binding.topPatientsRecyclerView.layoutManager = LinearLayoutManager(this)
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -60,14 +62,33 @@ class AnalyticsActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     binding.todayMedicine.text = "Error"
+                    binding.todayPayment.text = "Error"
+                    binding.weekMedicine.text = "Error"
+                    binding.weekPayment.text = "Error"
+                    binding.monthMedicine.text = "Error"
+                    binding.monthPayment.text = "Error"
                 }
             }
         }
 
         repository.getTopPatientsByBalance(10).observe(this) { patients ->
-            binding.topPatientsRecyclerView.layoutManager = LinearLayoutManager(this)
             binding.topPatientsRecyclerView.adapter = TopPatientAdapter(patients)
         }
+    }
+
+    /** Returns midnight on the Monday of the current week.
+     * Uses modulo arithmetic to handle the Calendar week wrapping correctly
+     * for all days including Sundays. */
+    private fun getWeekStart(): java.util.Date {
+        val cal = Calendar.getInstance()
+        val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
+        val daysSinceMonday = (dayOfWeek - Calendar.MONDAY + 7) % 7
+        cal.add(Calendar.DAY_OF_YEAR, -daysSinceMonday)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        return cal.time
     }
 
     /** Returns the start of the day (midnight) for a given number of days

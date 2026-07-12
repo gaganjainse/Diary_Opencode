@@ -39,7 +39,8 @@
     <application
         android:name=".VillageClinicLedgerApp"
         android:allowBackup="true"
-        android:fullBackupContent="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -94,14 +95,6 @@
         <provider
             android:name=".data.local.VillageClinicLedgerProvider"
             android:authorities="com.villageclinicledger.provider"
-            android:exported="false" />
-
-        <!--
-            BackupService – Background service for executing backup / restore
-            operations off the main thread.
-        -->
-        <service
-            android:name=".service.BackupService"
             android:exported="false" />
 
         <!--

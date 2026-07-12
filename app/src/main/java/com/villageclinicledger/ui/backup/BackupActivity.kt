@@ -1,6 +1,5 @@
 package com.villageclinicledger.ui.backup
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -9,8 +8,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import androidx.room.withTransaction
 import com.villageclinicledger.data.local.VillageClinicLedgerDatabase
+import com.villageclinicledger.R
 import com.villageclinicledger.databinding.ActivityBackupBinding
+import com.villageclinicledger.service.BackupService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,6 +46,24 @@ class BackupActivity : AppCompatActivity() {
 
         binding.btnExport.setOnClickListener { exportData() }
         binding.btnImport.setOnClickListener { importLauncher.launch("application/json") }
+
+        updateAutoBackupStatus()
+    }
+
+    private fun updateAutoBackupStatus() {
+        val isEnabled = BackupService.isBackupScheduled(this)
+        binding.autoBackupStatus.text = if (isEnabled) {
+            getString(R.string.auto_backup_enabled)
+        } else {
+            getString(R.string.auto_backup_disabled)
+        }
+
+        val lastBackup = BackupService.getLastBackupTime(this)
+        binding.lastBackupText.text = if (lastBackup != null) {
+            String.format(getString(R.string.last_backup), lastBackup)
+        } else {
+            getString(R.string.no_backup_yet)
+        }
     }
 
     /** Serializes all four entity tables to a single JSON file and writes
@@ -98,22 +118,31 @@ class BackupActivity : AppCompatActivity() {
 
                 val backupData = gson.fromJson(json, BackupData::class.java)
 
-                database.transactionDao().deleteAll()
-                database.aliasDao().deleteAll()
-                database.patientDao().deleteAll()
-                database.villageDao().deleteAll()
+                if (backupData.version != BackupData.CURRENT_VERSION) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@BackupActivity, "Unsupported backup version ${backupData.version}. Expected version ${BackupData.CURRENT_VERSION}.", Toast.LENGTH_LONG).show()
+                    }
+                    return@launch
+                }
 
-                for (village in backupData.villages) {
-                    database.villageDao().insertVillage(village)
-                }
-                for (patient in backupData.patients) {
-                    database.patientDao().insertPatient(patient)
-                }
-                for (alias in backupData.aliases) {
-                    database.aliasDao().insertAlias(alias)
-                }
-                for (transaction in backupData.transactions) {
-                    database.transactionDao().insertTransaction(transaction)
+                database.withTransaction {
+                    database.transactionDao().deleteAll()
+                    database.aliasDao().deleteAll()
+                    database.patientDao().deleteAll()
+                    database.villageDao().deleteAll()
+
+                    for (village in backupData.villages) {
+                        database.villageDao().insertVillage(village)
+                    }
+                    for (patient in backupData.patients) {
+                        database.patientDao().insertPatient(patient)
+                    }
+                    for (alias in backupData.aliases) {
+                        database.aliasDao().insertAlias(alias)
+                    }
+                    for (transaction in backupData.transactions) {
+                        database.transactionDao().insertTransaction(transaction)
+                    }
                 }
 
                 withContext(Dispatchers.Main) {

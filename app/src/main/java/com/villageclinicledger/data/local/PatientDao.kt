@@ -25,16 +25,10 @@ interface PatientDao {
     @Update
     suspend fun updatePatient(patient: Patient)
 
-    @Delete
-    suspend fun deletePatient(patient: Patient)
 
     /** Returns a single patient by ID, observed via LiveData */
     @Query("SELECT * FROM patients WHERE id = :patientId")
     fun getPatientById(patientId: Long): LiveData<Patient?>
-
-    /** Returns all patients sorted alphabetically by name */
-    @Query("SELECT * FROM patients ORDER BY name ASC")
-    fun getAllPatients(): LiveData<List<Patient>>
 
     /** Non-observable variant of getAllPatients for use in coroutine contexts */
     @Query("SELECT * FROM patients ORDER BY name ASC")
@@ -45,12 +39,11 @@ interface PatientDao {
      * Uses a LEFT JOIN on aliases so patients match even when the
      * search term matches only an alias rather than the primary name.
      */
-    @Query("SELECT DISTINCT p.* FROM patients p LEFT JOIN aliases a ON p.id = a.patient_id WHERE p.name LIKE :searchQuery OR p.phone LIKE :searchQuery OR p.village_id IN (SELECT id FROM villages WHERE name LIKE :searchQuery) OR a.alias LIKE :searchQuery ORDER BY p.name ASC")
+    @Query("SELECT DISTINCT p.* FROM patients p LEFT JOIN aliases a ON p.id = a.patient_id LEFT JOIN family_groups fg ON p.family_group_id = fg.id WHERE p.name LIKE '%' || :searchQuery || '%' OR p.phone LIKE '%' || :searchQuery || '%' OR p.village_id IN (SELECT id FROM villages WHERE name LIKE '%' || :searchQuery || '%') OR a.alias LIKE '%' || :searchQuery || '%' OR fg.name LIKE '%' || :searchQuery || '%' ORDER BY p.name ASC")
     fun searchPatients(searchQuery: String): LiveData<List<Patient>>
 
-    /** Returns all patients belonging to a specific village */
-    @Query("SELECT * FROM patients WHERE village_id = :villageId ORDER BY name ASC")
-    fun getPatientsByVillage(villageId: Long): LiveData<List<Patient>>
+    @Query("SELECT * FROM patients WHERE family_group_id = :familyGroupId ORDER BY name ASC")
+    fun getPatientsByFamilyGroup(familyGroupId: Long): LiveData<List<Patient>>
 
     /** Returns the most recently updated patients, useful for the home screen */
     @Query("SELECT * FROM patients ORDER BY updated_at DESC LIMIT :limit")
@@ -60,9 +53,17 @@ interface PatientDao {
     @Query("UPDATE patients SET current_balance = :balance WHERE id = :patientId")
     suspend fun setPatientBalance(patientId: Long, balance: Double)
 
+    /** Returns a single patient by exact name match */
+    @Query("SELECT * FROM patients WHERE name LIKE :name LIMIT 1")
+    suspend fun getPatientByName(name: String): Patient?
+
     /** Returns patients with the highest outstanding balances, for debt tracking */
     @Query("SELECT * FROM patients ORDER BY current_balance DESC LIMIT :limit")
     fun getTopPatientsByBalance(limit: Int): LiveData<List<Patient>>
+
+    /** Finds patients by exact name or alias match — returns up to 5 for disambiguation */
+    @Query("SELECT DISTINCT p.* FROM patients p LEFT JOIN aliases a ON p.id = a.patient_id WHERE p.name = :query OR a.alias = :query LIMIT 5")
+    suspend fun findPatientsByNameOrAlias(query: String): List<Patient>
 
     @Query("DELETE FROM patients")
     suspend fun deleteAll()

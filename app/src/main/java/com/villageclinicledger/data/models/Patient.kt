@@ -27,6 +27,9 @@ data class Patient(
     @ColumnInfo(name = "phone", defaultValue = "")
     val phone: String = "",
 
+    @ColumnInfo(name = "family_group_id")
+    val familyGroupId: Long? = null,
+
     // Denormalized balance derived from transactions; recalculated on each insert/update
     @ColumnInfo(name = "current_balance", defaultValue = "0.0")
     val currentBalance: Double = 0.0,
@@ -46,10 +49,6 @@ data class Patient(
 
     @Ignore
     var transactions: List<Transaction> = emptyList()
-
-    /** Convenience property mirroring the patient's name for display purposes */
-    val displayName: String
-        get() = name
 
     /** Returns the balance formatted to two decimal places for UI display */
     val formattedBalance: String

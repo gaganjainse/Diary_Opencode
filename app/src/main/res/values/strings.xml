@@ -16,9 +16,6 @@
     <string name="empty_state_title">Search for patients</string>
     <string name="empty_state_message">Enter patient name, village, or phone</string>
     <string name="patient_details_title">Patient Details</string>
-    <string name="name_label">Name</string>
-    <string name="village_label">Village</string>
-    <string name="phone_label">Phone</string>
     <string name="current_balance_label">Current Balance</string>
 
     <!-- Aliases -->
@@ -59,6 +56,11 @@
     <string name="delete_village_title">Delete Village</string>
     <string name="delete_village_message">Are you sure you want to delete %s?</string>
 
+    <!-- Family groups -->
+    <string name="family_label">Family: %s</string>
+    <string name="family_members_header">Family Members</string>
+    <string name="no_family_group">No family group</string>
+
     <!-- PatientDetailFragment / Transaction dialogs -->
     <string name="add_medicine">Add Medicine</string>
     <string name="record_payment">Record Payment</string>
@@ -72,6 +74,27 @@
     <string name="select_patient">Select a patient</string>
     <string name="patient_not_found">Patient not found. Add patient first.</string>
 
+    <!-- Voice search -->
+    <string name="voice_balance_title">Patient Found</string>
+    <string name="voice_balance_message">Outstanding balance: ₹%s</string>
+    <string name="voice_open">Open</string>
+    <string name="voice_not_found">Patient not found: %s</string>
+    <string name="voice_balance_spoken">%s par %s rupaye baki hain</string>
+    <string name="voice_not_found_spoken">%s nahi mile</string>
+    <string name="voice_confirm_question">Sahi hai?</string>
+    <string name="voice_saved">Save ho gaya</string>
+    <string name="voice_try_again">Theek hai, phir se bolo</string>
+    <string name="voice_ask_medicine_amount">Kitne ki dawa?</string>
+    <string name="voice_ask_payment_amount">Kitne paise diye?</string>
+    <string name="voice_disambiguation">Do %1$s hain. %2$s ya %3$s?</string>
+    <string name="voice_correction_done">Pichhli entry hata di. Naya baki: ₹%s</string>
+    <string name="voice_new_patient_confirm">Naya patient %1$s, gaon %2$s. Sahi hai?</string>
+    <string name="voice_medicine_confirmation">%1$s ki dawa ₹%2$s. Naya baki ₹%3$s. Sahi hai?</string>
+    <string name="voice_payment_confirmation">%1$s se ₹%2$s jama. Baki ₹%3$s. Sahi hai?</string>
+    <string name="voice_medicine_payment_confirmation">%1$s ki dawa ₹%2$s. ₹%3$s jama. Kul baki ₹%4$s. Sahi hai?</string>
+    <string name="voice_listening_hint">Bolein — dawa, payment, ya kisi ka baki dekhein</string>
+    <string name="voice_mic_hold_hint">Mic 5 second tak sunega. \"Haan\" ya \"Nahi\" bolein</string>
+
     <!-- BackupActivity -->
     <string name="exported_to">Exported to: %s</string>
     <string name="export_failed">Export failed: %s</string>
@@ -82,6 +105,12 @@
     <string name="backup_title">Backup &amp; Restore</string>
     <string name="export_data">Export Data (JSON)</string>
     <string name="import_data">Import Data (JSON)</string>
+
+    <!-- Auto backup -->
+    <string name="auto_backup_enabled">Auto backup enabled (daily)</string>
+    <string name="auto_backup_disabled">Auto backup disabled</string>
+    <string name="last_backup">Last backup: %s</string>
+    <string name="no_backup_yet">No backup yet</string>
 
     <!-- Analytics screen -->
     <string name="analytics_title">Analytics</string>
@@ -103,7 +132,6 @@
     <string name="hint_amount_required">Amount *</string>
     <string name="hint_notes_optional">Notes (optional)</string>
     <string name="hint_reason_adjustment">Reason for adjustment</string>
-    <string name="alias_name_hint">Alias Name</string>
     <string name="balance_label">Balance:</string>
     <string name="type_label">Type</string>
     <string name="reason_label">Reason</string>

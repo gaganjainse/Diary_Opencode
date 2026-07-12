@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.villageclinicledger.R
+import com.google.android.material.imageview.ShapeableImageView
 import com.villageclinicledger.data.models.Patient
 
 /** RecyclerView adapter for search results. Uses DiffUtil via ListAdapter
@@ -42,6 +43,7 @@ class SearchResultsAdapter(
         private val phoneLayout: android.widget.LinearLayout = itemView.findViewById(R.id.phoneLayout)
         private val balanceAmountTextView: TextView = itemView.findViewById(R.id.balanceAmountTextView)
         private val arrowIcon: android.widget.ImageView = itemView.findViewById(R.id.arrowIcon)
+        private val patientImageView: ShapeableImageView = itemView.findViewById(R.id.patientImageView)
 
         /** Binds patient data to the view. Village name is resolved via the
          * injected lambda, and the phone layout is conditionally hidden. */
@@ -58,9 +60,33 @@ class SearchResultsAdapter(
 
             balanceAmountTextView.text = patient.formattedBalance
 
+            val initials = patient.name.split(" ").filter { it.isNotBlank() }
+                .take(2).joinToString("") { it.first().uppercase() }
+            patientImageView.setImageDrawable(initialsDrawable(initials))
+
             itemView.setOnClickListener {
                 onItemClick(patient)
             }
+            arrowIcon.setOnClickListener {
+                onItemClick(patient)
+            }
+        }
+
+        private fun initialsDrawable(initials: String): android.graphics.drawable.Drawable {
+            val size = 56
+            val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.parseColor("#4A90D9")
+                style = android.graphics.Paint.Style.FILL
+            }
+            canvas.drawCircle((size / 2).toFloat(), (size / 2).toFloat(), (size / 2).toFloat(), paint)
+            paint.color = android.graphics.Color.WHITE
+            paint.textSize = 20f
+            paint.textAlign = android.graphics.Paint.Align.CENTER
+            paint.isFakeBoldText = true
+            canvas.drawText(initials, (size / 2).toFloat(), (size / 2 + 20 / 3).toFloat(), paint)
+            return android.graphics.drawable.BitmapDrawable(itemView.resources, bitmap)
         }
     }
 

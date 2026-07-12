@@ -1,28 +1,51 @@
-/**
- * Service for handling data backup and restore operations in the background.
- *
- * This service is a stub/placeholder — it is declared in the manifest and wired
- * into the architecture so that backup logic (e.g. exporting patient records,
- * village data, and transactions to JSON files on device storage) can be
- * executed off the main thread without blocking the UI.
- *
- * Architectural decisions:
- * - Extends [android.app.Service] instead of [androidx.lifecycle.LifecycleService]
- *   to keep the dependency footprint minimal until actual backup work is implemented.
- * - Returns [START_NOT_STICKY] so the system will not re-create the service after
- *   it is killed; backup tasks should be re-scheduled by the caller.
- */
 package com.villageclinicledger.service
 
-import android.app.Service
-import android.content.Intent
-import android.os.IBinder
+import android.content.Context
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 
-class BackupService : Service() {
+object BackupService {
 
-    override fun onBind(intent: Intent): IBinder? = null
+    private const val WORK_NAME = "daily_auto_backup"
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        return START_NOT_STICKY
+    fun scheduleBackup(context: Context) {
+        val request = PeriodicWorkRequestBuilder<BackupWorker>(24, TimeUnit.HOURS)
+            .setConstraints(androidx.work.Constraints.Builder()
+                .setRequiresBatteryNotLow(true)
+                .build())
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+    }
+
+    fun cancelBackup(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
+    fun isBackupScheduled(context: Context): Boolean {
+        val workInfo = WorkManager.getInstance(context).getWorkInfosForUniqueWork(WORK_NAME).get()
+        return workInfo.any { !it.state.isFinished }
+    }
+
+    fun getLastBackupTime(context: Context): String? {
+        val backupDir = File(context.getExternalFilesDir(null), "backups")
+        if (!backupDir.exists()) return null
+
+        val latestFile = backupDir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("auto_backup_") }
+            ?.maxByOrNull { it.lastModified() } ?: return null
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+        return dateFormat.format(Date(latestFile.lastModified()))
     }
 }
