@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Alias
 
+/** RecyclerView adapter for displaying patient aliases. Each item shows the
+ * alias name and supports long-press to trigger deletion via the callback. */
 class AliasAdapter(
     private val onDeleteClick: (Alias) -> Unit
 ) : ListAdapter<Alias, AliasAdapter.AliasViewHolder>(DiffCallback()) {
@@ -25,6 +27,8 @@ class AliasAdapter(
         holder.bind(alias)
     }
 
+    /** Holds a single alias item view. Long-pressing triggers the delete callback
+     * so the Fragment can show a confirmation dialog before removing it. */
     class AliasViewHolder(
         itemView: View,
         private val onDeleteClick: (Alias) -> Unit
@@ -41,6 +45,8 @@ class AliasAdapter(
         }
     }
 
+    /** DiffCallback comparing aliases by ID for identity and full equality
+     * for content changes. */
     class DiffCallback : DiffUtil.ItemCallback<Alias>() {
         override fun areItemsTheSame(oldItem: Alias, newItem: Alias): Boolean {
             return oldItem.id == newItem.id

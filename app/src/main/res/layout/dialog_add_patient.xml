@@ -10,7 +10,7 @@
         android:id="@+id/patientNameLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Name *"
+        android:hint="@string/hint_name_required"
         style="@style/Widget.Material3.TextInputLayout.FilledBox">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -26,7 +26,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Phone (optional)"
+        android:hint="@string/hint_phone_optional"
         style="@style/Widget.Material3.TextInputLayout.FilledBox">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -42,7 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Village"
+        android:hint="@string/hint_village"
         style="@style/Widget.Material3.TextInputLayout.FilledBox"
         app:endIconMode="dropdown_menu">
 

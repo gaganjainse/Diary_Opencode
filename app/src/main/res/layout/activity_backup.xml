@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/md_theme_light_surface"
-        app:title="Backup &amp; Restore"
+        app:title="@string/backup_title"
         app:titleTextColor="@color/md_theme_light_onSurface" />
 
     <com.google.android.material.card.MaterialCardView
@@ -33,7 +33,7 @@
                 android:id="@+id/btnExport"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:text="Export Data (JSON)"
+                android:text="@string/export_data"
                 android:textSize="16sp"
                 app:icon="@android:drawable/ic_menu_share"
                 style="@style/Widget.Material3.Button" />
@@ -43,7 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="16dp"
-                android:text="Import Data (JSON)"
+                android:text="@string/import_data"
                 android:textSize="16sp"
                 app:icon="@android:drawable/ic_menu_revert"
                 style="@style/Widget.Material3.Button"

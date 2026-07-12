@@ -10,6 +10,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.villageclinicledger.R
 import com.villageclinicledger.data.models.Patient
 
+/** RecyclerView adapter for search results. Uses DiffUtil via ListAdapter
+ * for efficient list updates. Each item shows the patient name, village
+ * (resolved via the getVillageName lambda), phone, and current balance. */
 class SearchResultsAdapter(
     private val onItemClick: (Patient) -> Unit,
     private val getVillageName: (Long) -> String = { "" }
@@ -26,6 +29,8 @@ class SearchResultsAdapter(
         holder.bind(patient)
     }
 
+    /** Holds references to the patient search result item views and binds
+     * Patient data to them. Hides the phone row entirely if no phone is set. */
     class PatientViewHolder(
         itemView: View,
         private val onItemClick: (Patient) -> Unit,
@@ -38,6 +43,8 @@ class SearchResultsAdapter(
         private val balanceAmountTextView: TextView = itemView.findViewById(R.id.balanceAmountTextView)
         private val arrowIcon: android.widget.ImageView = itemView.findViewById(R.id.arrowIcon)
 
+        /** Binds patient data to the view. Village name is resolved via the
+         * injected lambda, and the phone layout is conditionally hidden. */
         fun bind(patient: Patient) {
             patientNameTextView.text = patient.name
             villageTextView.text = getVillageName(patient.villageId)
@@ -57,6 +64,8 @@ class SearchResultsAdapter(
         }
     }
 
+    /** ListAdapter DiffCallback that compares patients by ID for identity
+     * and by full data equality for content changes. */
     class DiffCallback : DiffUtil.ItemCallback<Patient>() {
         override fun areItemsTheSame(oldItem: Patient, newItem: Patient): Boolean {
             return oldItem.id == newItem.id

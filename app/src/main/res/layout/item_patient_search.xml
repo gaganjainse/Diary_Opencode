@@ -84,7 +84,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
-                    android:text="Balance:"
+                    android:text="@string/balance_label"
                     android:textColor="@color/md_theme_light_onSurfaceVariant"
                     android:textSize="12sp" />
 

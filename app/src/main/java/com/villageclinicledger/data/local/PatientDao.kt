@@ -7,14 +7,18 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.villageclinicledger.data.models.Alias
 import com.villageclinicledger.data.models.Patient
-import com.villageclinicledger.data.models.Transaction
-import com.villageclinicledger.data.models.Village
 
+/**
+ * Room DAO for the patients table.
+ * Provides CRUD operations plus search, filtering by village,
+ * and balance-related queries. All write operations are suspend
+ * functions for coroutine-based background execution.
+ */
 @Dao
 interface PatientDao {
 
+    /** Inserts a patient, replacing on conflict. Returns the generated row ID. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPatient(patient: Patient): Long
 
@@ -24,24 +28,42 @@ interface PatientDao {
     @Delete
     suspend fun deletePatient(patient: Patient)
 
+    /** Returns a single patient by ID, observed via LiveData */
     @Query("SELECT * FROM patients WHERE id = :patientId")
     fun getPatientById(patientId: Long): LiveData<Patient?>
 
+    /** Returns all patients sorted alphabetically by name */
     @Query("SELECT * FROM patients ORDER BY name ASC")
     fun getAllPatients(): LiveData<List<Patient>>
 
+    /** Non-observable variant of getAllPatients for use in coroutine contexts */
     @Query("SELECT * FROM patients ORDER BY name ASC")
     suspend fun getAllPatientsSync(): List<Patient>
 
+    /**
+     * Searches patients by name, phone, village name, or alias.
+     * Uses a LEFT JOIN on aliases so patients match even when the
+     * search term matches only an alias rather than the primary name.
+     */
     @Query("SELECT DISTINCT p.* FROM patients p LEFT JOIN aliases a ON p.id = a.patient_id WHERE p.name LIKE :searchQuery OR p.phone LIKE :searchQuery OR p.village_id IN (SELECT id FROM villages WHERE name LIKE :searchQuery) OR a.alias LIKE :searchQuery ORDER BY p.name ASC")
     fun searchPatients(searchQuery: String): LiveData<List<Patient>>
 
+    /** Returns all patients belonging to a specific village */
     @Query("SELECT * FROM patients WHERE village_id = :villageId ORDER BY name ASC")
     fun getPatientsByVillage(villageId: Long): LiveData<List<Patient>>
 
+    /** Returns the most recently updated patients, useful for the home screen */
     @Query("SELECT * FROM patients ORDER BY updated_at DESC LIMIT :limit")
     fun getRecentPatients(limit: Int): LiveData<List<Patient>>
 
+    /** Directly sets the denormalized balance field; called after transaction changes */
     @Query("UPDATE patients SET current_balance = :balance WHERE id = :patientId")
     suspend fun setPatientBalance(patientId: Long, balance: Double)
+
+    /** Returns patients with the highest outstanding balances, for debt tracking */
+    @Query("SELECT * FROM patients ORDER BY current_balance DESC LIMIT :limit")
+    fun getTopPatientsByBalance(limit: Int): LiveData<List<Patient>>
+
+    @Query("DELETE FROM patients")
+    suspend fun deleteAll()
 }

@@ -10,9 +10,9 @@
         android:id="@+id/quickPatientLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Patient *"
-        style="@style/Widget.Material3.TextInputLayout.FilledBox"
-        app:endIconMode="dropdown_menu">
+            android:hint="@string/hint_patient"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            app:endIconMode="dropdown_menu">
 
         <AutoCompleteTextView
             android:id="@+id/quickPatientInput"
@@ -28,8 +28,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Amount *"
-        style="@style/Widget.Material3.TextInputLayout.FilledBox">
+            android:hint="@string/hint_amount_required"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/quickAmountInput"
@@ -43,7 +43,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Type"
+        android:text="@string/type_label"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -59,7 +59,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Medicine"
+            android:text="@string/medicine_type"
             android:checked="true" />
 
         <RadioButton
@@ -67,14 +67,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Payment" />
+            android:text="@string/payment_type" />
 
         <RadioButton
             android:id="@+id/quickTypeAdjustment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Adjustment" />
+            android:text="@string/adjustment_type" />
 
     </RadioGroup>
 
@@ -83,7 +83,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Notes (optional)"
+            android:hint="@string/hint_notes_optional"
         android:visibility="gone"
         style="@style/Widget.Material3.TextInputLayout.FilledBox">
 

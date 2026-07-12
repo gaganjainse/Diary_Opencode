@@ -1,17 +1,28 @@
+/*
+    Settings for Village Clinic Ledger – configures repository sources and
+    the set of included modules.
+
+    Note: This file uses the Kotlin DSL (.kts) while the other Gradle files
+    use Groovy. Mixing DSLs is intentional: the settings file benefits from
+    Kotlin's type-safe accessors for repository declarations.
+*/
+
 pluginManagement {
     repositories {
-        gradlePluginPortal()
-        google()
-        mavenCentral()
+        gradlePluginPortal()    // AGP, Kotlin plugins
+        google()               // Android-specific plugins
+        mavenCentral()         // General-purpose plugin registry
     }
 }
 
 dependencyResolutionManagement {
+    // Fail the build if any sub-module tries to declare its own repository.
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
-        mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        google()               // AndroidX, Material, Play Services
+        mavenCentral()         // Standard OSS libraries
+        maven { url = uri("https://jitpack.io") }  // Required if any third-party
+                                                    // library is hosted on JitPack
     }
 }
 

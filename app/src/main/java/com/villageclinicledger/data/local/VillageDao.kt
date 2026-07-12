@@ -9,9 +9,14 @@ import androidx.room.Query
 import androidx.room.Update
 import com.villageclinicledger.data.models.Village
 
+/**
+ * Room DAO for the villages table.
+ * Villages are referenced by patients and used for grouping/filtering.
+ */
 @Dao
 interface VillageDao {
 
+    /** Inserts a village, replacing on conflict. Returns the generated row ID. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVillage(village: Village): Long
 
@@ -21,15 +26,21 @@ interface VillageDao {
     @Delete
     suspend fun deleteVillage(village: Village)
 
+    /** Returns all villages sorted alphabetically */
     @Query("SELECT * FROM villages ORDER BY name ASC")
     fun getAllVillages(): LiveData<List<Village>>
 
+    /** Non-observable variant of getAllVillages for use in coroutine contexts */
     @Query("SELECT * FROM villages ORDER BY name ASC")
     suspend fun getAllVillagesSync(): List<Village>
 
     @Query("SELECT * FROM villages WHERE id = :villageId")
     fun getVillageById(villageId: Long): LiveData<Village?>
 
+    /** Searches villages by name using a LIKE query */
     @Query("SELECT * FROM villages WHERE name LIKE :searchQuery ORDER BY name ASC")
     fun searchVillages(searchQuery: String): LiveData<List<Village>>
+
+    @Query("DELETE FROM villages")
+    suspend fun deleteAll()
 }

@@ -6,11 +6,11 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.villageclinicledger.data.local.VillageClinicLedgerDatabase
 import com.villageclinicledger.databinding.ActivityBackupBinding
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -18,12 +18,17 @@ import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
 
+/** Allows the user to export all app data (villages, patients, aliases,
+ * transactions) to a JSON file stored in the app's internal files directory,
+ * or import previously exported data by selecting a JSON file via the system
+ * file picker. Import replaces all existing data. */
 class BackupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBackupBinding
     private lateinit var database: VillageClinicLedgerDatabase
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
 
+    /** Launcher for picking a JSON file from the device. */
     private val importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { importData(it) }
     }
@@ -41,8 +46,11 @@ class BackupActivity : AppCompatActivity() {
         binding.btnImport.setOnClickListener { importLauncher.launch("application/json") }
     }
 
+    /** Serializes all four entity tables to a single JSON file and writes
+     * it to the app's internal storage. The filename includes a timestamp
+     * for uniqueness. */
     private fun exportData() {
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val villages = database.villageDao().getAllVillagesSync()
                 val patients = database.patientDao().getAllPatientsSync()
@@ -62,26 +70,38 @@ class BackupActivity : AppCompatActivity() {
                 file.writeText(json)
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackupActivity, "Exported to: $fileName", Toast.LENGTH_LONG).show()
-                    binding.statusText.text = "Saved: $fileName"
+                    Toast.makeText(this@BackupActivity, String.format(getString(R.string.exported_to), fileName), Toast.LENGTH_LONG).show()
+                    binding.statusText.text = String.format(getString(R.string.status_exported), fileName)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackupActivity, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@BackupActivity, String.format(getString(R.string.export_failed), e.message), Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
 
+    /** Reads a JSON backup file from the given URI, deserializes it into
+     * a BackupData object, clears all existing data, and inserts the
+     * restored records. Runs entirely on IO to avoid ANRs. */
     private fun importData(uri: Uri) {
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val inputStream = contentResolver.openInputStream(uri)
-                val reader = BufferedReader(InputStreamReader(inputStream))
-                val json = reader.readText()
-                reader.close()
+                if (inputStream == null) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@BackupActivity, "Could not open file", Toast.LENGTH_LONG).show()
+                    }
+                    return@launch
+                }
+                val json = BufferedReader(InputStreamReader(inputStream)).use { it.readText() }
 
                 val backupData = gson.fromJson(json, BackupData::class.java)
+
+                database.transactionDao().deleteAll()
+                database.aliasDao().deleteAll()
+                database.patientDao().deleteAll()
+                database.villageDao().deleteAll()
 
                 for (village in backupData.villages) {
                     database.villageDao().insertVillage(village)
@@ -97,12 +117,18 @@ class BackupActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackupActivity, "Import successful!", Toast.LENGTH_LONG).show()
-                    binding.statusText.text = "Imported ${backupData.patients.size} patients, ${backupData.villages.size} villages, ${backupData.aliases.size} aliases, ${backupData.transactions.size} transactions"
+                    Toast.makeText(this@BackupActivity, getString(R.string.import_successful), Toast.LENGTH_LONG).show()
+                    binding.statusText.text = String.format(
+                        getString(R.string.status_imported),
+                        backupData.patients.size,
+                        backupData.villages.size,
+                        backupData.aliases.size,
+                        backupData.transactions.size
+                    )
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackupActivity, "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@BackupActivity, String.format(getString(R.string.import_failed), e.message), Toast.LENGTH_LONG).show()
                 }
             }
         }

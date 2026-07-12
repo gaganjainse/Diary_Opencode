@@ -1,3 +1,13 @@
+/*
+    App-level build configuration for Village Clinic Ledger.
+
+    Plugins:
+    - com.android.application    – Standard Android app module plugin.
+    - kotlin.android             – Kotlin compiler & stdlib integration.
+    - kotlin.kapt                – Annotation processing (used by Room).
+    - kotlin.plugin.parcelize    – Auto-generates Parcelable implementations
+                                   for data classes (avoids boilerplate).
+*/
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
@@ -5,6 +15,19 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.parcelize'
 }
 
+/*
+    Android block – SDK versions and build configuration.
+
+    - compileSdk / targetSdk 34: Targets Android 14 (API 34) to use the latest
+      APIs while minSdk 24 ensures compatibility with devices back to Android 7.
+    - minSdk 24: Chosen because Room, WorkManager, and modern coroutines
+      require API 24+ for reliable behaviour.
+    - viewBinding: Enabled for type-safe view access without the overhead of
+      Data Binding (the project prefers explicit binding classes).
+    - proguard: Currently disabled (minifyEnabled false); can be enabled when
+      the app is prepared for release distribution.
+    - JVM target 1.8: Required for broad compatibility with Android runtimes.
+*/
 android {
     namespace 'com.villageclinicledger'
     compileSdk 34
@@ -49,6 +72,13 @@ android {
     }
 }
 
+/*
+    KAPT (Kotlin Annotation Processing Tool) configuration.
+
+    The --add-opens flags are required for Room's annotation processor to work
+    correctly with newer JDK versions (Java 16+) that enforce stricter
+    encapsulation in the JDK compiler APIs.
+*/
 kapt {
     javacOptions {
         option("-J--add-opens", "jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED")
@@ -58,6 +88,18 @@ kapt {
     }
 }
 
+/*
+    Dependencies – grouped by purpose for clarity.
+
+    Core AndroidX   : core-ktx, appcompat, fragment-ktx
+    UI              : Material 3, ConstraintLayout, RecyclerView, CardView
+    Architecture    : ViewModel + LiveData (lifecycle), Navigation component
+    Database        : Room (runtime + KTX + compiler via kapt)
+    Background      : WorkManager (for future sync/backup scheduling)
+    Serialisation   : Gson (for JSON export/import in BackupActivity)
+    Async           : kotlinx-coroutines-android
+    Testing         : JUnit + AndroidX Test + Espresso
+*/
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'

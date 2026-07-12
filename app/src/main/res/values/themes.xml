@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    App theme and widget styles for Village Clinic Ledger.
+
+    Uses Material 3 (Material You) as the design system. Two colour schemes
+    are defined – light (default) and dark – both inheriting from the
+    NoActionBar variants since the app manages its own toolbar/top bar.
+
+    Custom widget styles (Button.Large, TextInputLayout, Card) are defined
+    here to keep layout XMLs clean and to enforce consistent sizing and
+    spacing across all screens.
+-->
 <resources>
+    <!--
+        Light theme – default.
+        Colour tokens reference generated M3 colours from colors.xml.
+        Status bar and navigation bar are styled to match the surface colour
+        for a seamless edge-to-edge look.
+    -->
     <style name="Theme.VillageClinicLedger" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/md_theme_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
@@ -23,6 +40,11 @@
         <item name="android:windowBackground">@color/md_theme_light_surface</item>
     </style>
 
+    <!--
+        Dark theme – applied automatically when the system dark mode is
+        enabled. Mirrors the light theme colour mapping with dark-optimised
+        tonal values.
+    -->
     <style name="Theme.VillageClinicLedger.Dark" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/md_theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
@@ -46,6 +68,12 @@
         <item name="android:windowBackground">@color/md_theme_dark_surface</item>
     </style>
 
+    <!--
+        Custom large button style.
+        - Full-width (match_parent) with a 56dp height for easy touch targets.
+        - Rounded corners (28dp, half the height) for a pill shape.
+        - Title-case disabled (textAllCaps=false) for readability.
+    -->
     <style name="Widget.VillageClinicLedger.Button.Large" parent="Widget.Material3.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>
@@ -54,12 +82,23 @@
         <item name="cornerRadius">28dp</item>
     </style>
 
+    <!--
+        Custom filled text input style.
+        - Uses surfaceVariant as the box background for subtle visual separation.
+        - Light-themed text/hint colours from the palette.
+    -->
     <style name="Widget.VillageClinicLedger.TextInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="boxBackgroundColor">@color/md_theme_light_surfaceVariant</item>
         <item name="android:textColor">@color/md_theme_light_onSurface</item>
         <item name="hintTextColor">@color/md_theme_light_onSurfaceVariant</item>
     </style>
 
+    <!--
+        Custom card style used for patient detail cards and list items.
+        - Rounded corners (16dp) consistent with the app's visual language.
+        - Low elevation (2dp) for a flat but slightly raised appearance.
+        - Standard 16dp content padding.
+    -->
     <style name="Widget.VillageClinicLedger.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">16dp</item>
         <item name="cardElevation">2dp</item>

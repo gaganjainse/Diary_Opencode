@@ -10,7 +10,7 @@
         android:id="@+id/transactionAmountLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Amount"
+        android:hint="@string/hint_amount"
         style="@style/Widget.Material3.TextInputLayout.FilledBox"
         app:startIconDrawable="@android:drawable/ic_menu_sort_by_size"
         app:startIconTint="@color/md_theme_light_primary">
@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Reason"
+        android:text="@string/reason_label"
         android:textSize="14sp"
         android:textColor="@color/md_theme_light_onSurfaceVariant"
         android:visibility="gone" />
@@ -39,7 +39,7 @@
         android:id="@+id/transactionReasonLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Reason for adjustment"
+            android:hint="@string/hint_reason_adjustment"
         style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:visibility="gone">
 
@@ -57,7 +57,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Notes (optional)"
+            android:hint="@string/hint_notes_optional"
         style="@style/Widget.Material3.TextInputLayout.FilledBox">
 
         <com.google.android.material.textfield.TextInputEditText

@@ -5,6 +5,12 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 
+/**
+ * Stub ContentProvider required by the Android manifest for the
+ * Village Clinic Ledger app. All methods return no-op defaults
+ * because data access is handled entirely through Room DAOs and
+ * the repository layer, not through ContentResolver.
+ */
 class VillageClinicLedgerProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {

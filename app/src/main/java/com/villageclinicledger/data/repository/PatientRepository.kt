@@ -1,14 +1,23 @@
 package com.villageclinicledger.data.repository
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.LiveData
 import com.villageclinicledger.data.local.VillageClinicLedgerDatabase
+import java.util.Date
 import com.villageclinicledger.data.models.Alias
 import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
 
+/**
+ * Central repository that coordinates data access across all four DAOs
+ * (Patient, Village, Alias, Transaction). ViewModels and UI controllers
+ * interact with this repository rather than with DAOs directly.
+ *
+ * Key responsibility: when a transaction is inserted, the repository
+ * automatically recalculates and updates the patient's denormalized
+ * balance field so that balance queries remain fast.
+ */
 class PatientRepository(private val context: Context) {
 
     private val database: VillageClinicLedgerDatabase by lazy {
@@ -39,6 +48,7 @@ class PatientRepository(private val context: Context) {
         return patientDao.getAllPatients()
     }
 
+    /** Wraps the search term with SQL LIKE wildcards before delegating to the DAO */
     fun searchPatients(searchQuery: String): LiveData<List<Patient>> {
         return patientDao.searchPatients("%$searchQuery%")
     }
@@ -67,6 +77,7 @@ class PatientRepository(private val context: Context) {
         return villageDao.getAllVillages()
     }
 
+    /** Wraps the search term with SQL LIKE wildcards before delegating to the DAO */
     fun searchVillages(searchQuery: String): LiveData<List<Village>> {
         return villageDao.searchVillages("%$searchQuery%")
     }
@@ -95,11 +106,20 @@ class PatientRepository(private val context: Context) {
         aliasDao.deleteAliasesByPatient(patientId)
     }
 
+    /**
+     * Recomputes the patient's balance from all their transactions and
+     * updates the denormalized current_balance field on the patient record.
+     * Called automatically after every transaction insert.
+     */
     suspend fun recalculateBalance(patientId: Long) {
         val balance = transactionDao.getPatientBalance(patientId) ?: 0.0
         patientDao.setPatientBalance(patientId, balance)
     }
 
+    /**
+     * Inserts a transaction and immediately recalculates the patient's
+     * balance to keep the denormalized field in sync.
+     */
     suspend fun insertTransaction(transaction: Transaction): Long {
         val transactionId = transactionDao.insertTransaction(transaction)
         recalculateBalance(transaction.patientId)
@@ -124,5 +144,19 @@ class PatientRepository(private val context: Context) {
 
     suspend fun getPatientBalance(patientId: Long): Double {
         return transactionDao.getPatientBalance(patientId) ?: 0.0
+    }
+
+    fun getTopPatientsByBalance(limit: Int = 10): LiveData<List<Patient>> {
+        return patientDao.getTopPatientsByBalance(limit)
+    }
+
+    /** Total medicine costs since a given date, for summary reports */
+    suspend fun getTotalMedicineSince(since: Date): Double {
+        return transactionDao.getTotalMedicineSince(since)
+    }
+
+    /** Total payments received since a given date, for summary reports */
+    suspend fun getTotalPaymentsSince(since: Date): Double {
+        return transactionDao.getTotalPaymentsSince(since)
     }
 }

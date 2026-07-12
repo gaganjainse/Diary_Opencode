@@ -2,12 +2,16 @@ package com.villageclinicledger.data.models
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.ForeignKey
 import androidx.room.Ignore
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * Room entity representing a patient in the clinic ledger.
+ * Each patient belongs to a village and carries a running balance of
+ * medicine costs minus payments. The balance is recalculated from
+ * transactions rather than being the source of truth.
+ */
 @Entity(tableName = "patients")
 data class Patient(
     @PrimaryKey(autoGenerate = true)
@@ -16,12 +20,14 @@ data class Patient(
     @ColumnInfo(name = "name")
     val name: String,
 
+    // Foreign key referencing the village this patient belongs to
     @ColumnInfo(name = "village_id")
     val villageId: Long,
 
     @ColumnInfo(name = "phone", defaultValue = "")
     val phone: String = "",
 
+    // Denormalized balance derived from transactions; recalculated on each insert/update
     @ColumnInfo(name = "current_balance", defaultValue = "0.0")
     val currentBalance: Double = 0.0,
 
@@ -31,6 +37,7 @@ data class Patient(
     @ColumnInfo(name = "updated_at", defaultValue = "CURRENT_TIMESTAMP")
     var updatedAt: Date = Date()
 ) {
+    // Populated at query time via JOINs; not persisted in the patients table
     @Ignore
     var village: Village? = null
 
@@ -40,9 +47,11 @@ data class Patient(
     @Ignore
     var transactions: List<Transaction> = emptyList()
 
+    /** Convenience property mirroring the patient's name for display purposes */
     val displayName: String
         get() = name
 
+    /** Returns the balance formatted to two decimal places for UI display */
     val formattedBalance: String
         get() = String.format("%.2f", currentBalance)
 }

@@ -11,6 +11,15 @@ import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
 import com.villageclinicledger.data.converters.DateConverter
 
+/**
+ * The Room database for the Village Clinic Ledger application.
+ * Contains four entities: Patient, Village, Alias, and Transaction.
+ * Uses [DateConverter] to persist java.util.Date as Long timestamps.
+ *
+ * The singleton pattern (via [getDatabase]) ensures only one database
+ * instance exists per application process. Foreign keys are enabled
+ * on open via PRAGMA to enforce referential integrity.
+ */
 @Database(
     entities = [
         Patient::class,
@@ -36,6 +45,13 @@ abstract class VillageClinicLedgerDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: VillageClinicLedgerDatabase? = null
 
+        /**
+         * Returns the singleton database instance, creating it if needed.
+         * Uses double-checked locking for thread safety.
+         * [allowMainThreadQueries] is enabled for simplicity in this single-user app.
+         * Foreign keys are enabled via PRAGMA on open because Room does not
+         * enable them by default.
+         */
         fun getDatabase(context: Context): VillageClinicLedgerDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
