@@ -10,7 +10,6 @@ import com.villageclinicledger.data.models.Patient
 import com.villageclinicledger.data.models.Transaction
 import com.villageclinicledger.data.models.Village
 import com.villageclinicledger.data.converters.DateConverter
-import com.villageclinicledger.data.converters.DoubleConverter
 
 @Database(
     entities = [
@@ -22,10 +21,7 @@ import com.villageclinicledger.data.converters.DoubleConverter
     version = 1,
     exportSchema = false
 )
-@TypeConverters(
-    DateConverter::class,
-    DoubleConverter::class
-)
+@TypeConverters(DateConverter::class)
 abstract class VillageClinicLedgerDatabase : RoomDatabase() {
 
     abstract fun patientDao(): PatientDao
@@ -48,6 +44,12 @@ abstract class VillageClinicLedgerDatabase : RoomDatabase() {
                     "village_clinic_ledger.db"
                 )
                     .allowMainThreadQueries()
+                    .addCallback(object : RoomDatabase.Callback() {
+                        override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                            super.onOpen(db)
+                            db.execSQL("PRAGMA foreign_keys = ON")
+                        }
+                    })
                     .build()
                 INSTANCE = instance
                 instance

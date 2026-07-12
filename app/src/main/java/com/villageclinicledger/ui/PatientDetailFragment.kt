@@ -157,7 +157,8 @@ class PatientDetailFragment : Fragment() {
             .setView(dialogView)
             .setPositiveButton("Save") { _, _ ->
                 val amount = amountInput.text.toString().toDoubleOrNull()
-                if (amount != null && amount > 0) {
+                val isValid = if (type == "adjustment") amount != null && amount != 0.0 else amount != null && amount > 0
+                if (isValid) {
                     val patient = viewModel.patient.value ?: return@setPositiveButton
                     val notes = if (type == "adjustment") {
                         reasonInput.text.toString()
@@ -169,7 +170,7 @@ class PatientDetailFragment : Fragment() {
                         Transaction(
                             patientId = patient.id,
                             type = type,
-                            amount = amount,
+                            amount = amount!!,
                             notes = notes,
                             createdAt = Date()
                         )

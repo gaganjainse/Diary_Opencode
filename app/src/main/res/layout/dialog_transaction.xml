@@ -19,7 +19,7 @@
             android:id="@+id/transactionAmountInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="numberDecimal"
+            android:inputType="numberSigned|numberDecimal"
             android:textSize="24sp"
             android:textStyle="bold" />
 

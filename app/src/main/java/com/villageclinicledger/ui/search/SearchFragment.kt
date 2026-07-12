@@ -170,7 +170,14 @@ class SearchFragment : Fragment() {
                     Toast.makeText(requireContext(), "Select a patient", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                if (amount == null || amount <= 0) {
+
+                val type = when (typeGroup.checkedRadioButtonId) {
+                    R.id.quickTypePayment -> "payment"
+                    R.id.quickTypeAdjustment -> "adjustment"
+                    else -> "medicine"
+                }
+                val isValid = if (type == "adjustment") amount != null && amount != 0.0 else amount != null && amount > 0
+                if (!isValid) {
                     Toast.makeText(requireContext(), "Enter a valid amount", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
@@ -181,11 +188,6 @@ class SearchFragment : Fragment() {
                     return@setPositiveButton
                 }
 
-                val type = when (typeGroup.checkedRadioButtonId) {
-                    R.id.quickTypePayment -> "payment"
-                    R.id.quickTypeAdjustment -> "adjustment"
-                    else -> "medicine"
-                }
                 val notes = if (type == "adjustment") notesInput.text.toString().trim() else ""
 
                 val repository = PatientRepository(requireContext())
@@ -194,7 +196,7 @@ class SearchFragment : Fragment() {
                         Transaction(
                             patientId = patient.id,
                             type = type,
-                            amount = amount,
+                            amount = amount!!,
                             notes = notes,
                             createdAt = Date()
                         )
