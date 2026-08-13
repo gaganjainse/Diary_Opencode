@@ -1,3 +1,5 @@
+> ⚠️ **Superseded** — this repository is archived. Development continues in [ClinicLedger](https://github.com/gaganjainse/ClinicLedger) (Clinic Ledger OS v2).
+
 # VillageClinicLedger
 
 An Android app for managing patient records and clinic operations in village healthcare settings. Built with Kotlin and Jetpack Compose.
