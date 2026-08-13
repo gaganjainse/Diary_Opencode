@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@a0e2f27ddb88e30b1e1a2baa86e1a7f6b4cbd9e1  # v5.0.0 (SHA-pinned)
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
         with:
           distribution: 'oracle'
           java-version: '21'
